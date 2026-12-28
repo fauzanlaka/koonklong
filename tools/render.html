@@ -1,0 +1,144 @@
+<!doctype html><meta charset="utf-8"><title>render</title>
+<style>body{margin:0;background:#222}canvas{display:block}</style><canvas id="out" width="1280" height="720"></canvas>
+<script src="/js/data.js"></script><script src="/js/art.js"></script>
+<script type="module">
+import * as THREE from '/three.module.js';
+const W = 1280, H = 720, out = document.getElementById('out'), c = out.getContext('2d');
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false);
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const INK = '#231a4b', COL = ART.COL, V = THREE.Vector3;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => 1 - (1 - cl(x)) ** 3;
+const back = x => { x = cl(x); return 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2; };
+const rnd = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+const mat = (col, o = {}) => new THREE.MeshStandardMaterial({ color: col, roughness: .55, ...o });
+const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
+const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new THREE.SphereGeometry(r, 40, 28), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
+
+function elephant() {
+  const g = new THREE.Group(), a = mat('#9dbcf5'), b = mat('#7f9fe2'), pink = mat('#ffb0b6'), dark = mat('#231a4b', { roughness: .2 }), wh = mat('#ffffff');
+  g.add(ball(1.05, a, 0, 1.45, 0, 1, .95, 1.05));
+  for (const [x, z] of [[-.55, .5], [.55, .5], [-.55, -.45], [.55, -.45]]) { g.add(mesh(new THREE.CylinderGeometry(.33, .36, 1, 28), b, x, .5, z)); g.add(ball(.09, wh, x, .1, z + .33)); }
+  const h = new THREE.Group(); h.position.set(0, 2.75, .45); g.add(h);
+  h.add(ball(.98, a, 0, 0, 0, 1.06, .95, .95));
+  const ears = [-1, 1].map(s => { const e = new THREE.Group(); e.position.set(s * .85, .15, -.1); e.add(ball(.82, a, s * .5, 0, 0, .95, 1.1, .2)); e.add(ball(.6, pink, s * .52, 0, .1, .9, 1.05, .16)); h.add(e); return e; });
+  const trunk = new THREE.Group(); trunk.position.set(0, -.15, .85); h.add(trunk);
+  for (let i = 0; i < 14; i++) { const t = i / 13; trunk.add(ball(.3 - t * .12, a, Math.sin(t * 2.6) * .18, -t * 1.05 + t * t * .55, .1 + Math.sin(t * 2.2) * .5)); }
+  const eyes = [-1, 1].map(s => { const e = ball(.13, dark, s * .4, .2, .84); h.add(e); h.add(ball(.04, wh, s * .4 + .04, .26, .95)); return e; });
+  [-1, 1].forEach(s => h.add(ball(.15, mat('#ff97a0'), s * .62, -.1, .72, 1, .7, .4)));
+  const scarf = mesh(new THREE.TorusGeometry(.72, .16, 16, 40), mat('#ff5a4e'), 0, 1.98, .25); scarf.rotation.x = Math.PI / 2 - .2; g.add(scarf);
+  g.userData = { h, ears, trunk, eyes }; return g;
+}
+const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, W / H, .1, 200);
+const hemi = new THREE.HemisphereLight('#ffffff', '#ffd98a', 1.7), sun = new THREE.DirectionalLight('#fff3d6', 2.4);
+sun.position.set(-7, 11, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 10, bottom: -8 }); S.add(hemi, sun);
+const ground = mesh(new THREE.CylinderGeometry(40, 40, 1, 90), mat('#7cc46a'), 0, -4.7, -18); S.add(ground);
+const hills = new THREE.Group(); S.add(hills);
+[[-13, -5.5, -20, 7], [-2, -6.5, -26, 9], [11, -5.8, -22, 7.5], [20, -6, -28, 9]].forEach(([x, y, z, r], i) => hills.add(ball(r, mat(['#5fae5b', '#8fd07a', '#6dbb64', '#9ad985'][i], { roughness: 1 }), x, y, z, 1.4, .8, 1)));
+const clouds = new THREE.Group(); S.add(clouds);
+for (let i = 0; i < 5; i++) { const q = new THREE.Group(); for (let j = 0; j < 4; j++) q.add(ball(.8 + rnd(i * 9 + j) * .6, mat('#fff', { roughness: 1 }), j * 1 - 1.5, rnd(i + j * 3) * .4, 0, 1, .7, .7)); q.position.set(-15 + i * 8, 6 + rnd(i) * 2, -20); clouds.add(q); }
+const stars = new THREE.Group(); S.add(stars);
+for (let i = 0; i < 90; i++) stars.add(new THREE.Mesh(new THREE.SphereGeometry(.04 + rnd(i) * .07, 8, 6), new THREE.MeshBasicMaterial({ color: '#fff2c4' }))).children[i].position.set(rnd(i + 50) * 50 - 25, rnd(i + 90) * 14 - 1, -32);
+const orb = ball(2, new THREE.MeshBasicMaterial({ color: '#fff' }), -9.5, 6.4, -27); orb.castShadow = false; S.add(orb);
+const E = elephant(); S.add(E);
+const conf = new THREE.InstancedMesh(new THREE.BoxGeometry(.16, .16, .03), mat('#fff'), 160); S.add(conf);
+for (let i = 0; i < 160; i++) conf.setColorAt(i, new THREE.Color(['#ff5a4e', '#ffc21a', '#3b7de0', '#1fa38a', '#fff'][i % 5]));
+// มือ 3 มิติ
+const HAND = new THREE.Group(); S.add(HAND); const skin = mat('#f3b98a'), fingers = [];
+[-1, 1].forEach(s => { const h = new THREE.Group(); h.position.set(s * 2.6, -1.4, 1); h.add(ball(1.35, skin, 0, 0, 0, 1.05, .95, .42)); h.add(mesh(new THREE.CylinderGeometry(.62, .7, 1.8, 30), skin, 0, -1.7, 0)); HAND.add(h);
+  // นิ้วเรียงจากซ้ายไปขวา 1-10
+  (s < 0 ? [[-1.05, .55, .8, .22], [-.62, 1, 1.25, .1], [-.1, 1.1, 1.4, 0], [.42, 1, 1.25, -.1], [1.2, .1, .85, -.7]] : [[-1.2, .1, .85, .7], [-.42, 1, 1.25, .1], [.1, 1.1, 1.4, 0], [.62, 1, 1.25, -.1], [1.05, .55, .8, -.22]]).forEach(([x, y, len, rot]) => {
+    const p = new THREE.Group(); p.position.set(x, y, .1); p.rotation.z = rot; const q = mesh(new THREE.CapsuleGeometry(.235, len, 10, 22), skin.clone(), 0, len / 2, 0); p.add(q); h.add(p); fingers.push({ p, q, len }); }); });
+
+let balls = [], cur = null;
+const sphere = new THREE.SphereGeometry(.5, 26, 18), m4 = new THREE.Matrix4(), qt = new THREE.Quaternion();
+const AREA = { x0: -7.1, x1: .1, y0: -3.75, y1: 3.1 };
+function buildModel(n, k) {
+  balls.forEach(b => { S.remove(b.o); b.o.dispose?.(); }); balls = [];
+  ART.model(n, k, AREA.x1 - AREA.x0, AREA.y1 - AREA.y0).forEach((b, bi) => {
+    // art.model จำกัดขนาดช่องเป็นพิกเซล จึงคำนวณตำแหน่งโลกจากสัดส่วนเดียวกัน
+    const cw = b.many ? .62 : Math.min(b.cw, .92), ch = b.many ? b.ch : cw, count = b.many ? k : b.r * k;
+    const m = mat(b.ghost ? '#ffffff' : COL[bi], { transparent: true, opacity: 1, roughness: .35 });
+    const o = new THREE.InstancedMesh(b.many ? new THREE.BoxGeometry(1, 1, 1) : sphere, m, count); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; S.add(o);
+    balls.push({ o, m, b, bi, cw, ch, count, k });
+  });
+  const rows = balls.reduce((a, x) => a + x.b.r, 0); let r0 = 0;
+  balls.forEach(x => { x.r0 = r0; x.rows = rows; r0 += x.b.r; });
+}
+// ชุดไหนโผล่ขึ้นมาในขั้นไหน และชุดไหนหายไป
+function drawModel(n, appear, gone, t) {
+  const cx = (AREA.x0 + AREA.x1) / 2, z = 0;
+  balls.forEach(x => {
+    const { o, b, cw, ch, k } = x, totalH = x.rows * ch, top = AREA.y0 + totalH + (AREA.y1 - AREA.y0 - totalH) * .35, p = appear(x), gp = b.ghost ? gone : 0;
+    let i = 0; const put = (X, Y, sx, sy, d) => { const q = back((p - d) * 2.2), s = Math.max(.0001, q * (1 - gp)); m4.compose(new V(X + gp * 2, Y + (1 - ease((p - d) * 2)) * 3 , z + gp * 3), qt, new V(sx * s, sy * s, (b.many ? .5 : sx) * s)); o.setMatrixAt(i++, m4); };
+    if (b.many) for (let q = 0; q < k; q++) put(cx + (q - (k - 1) / 2) * cw, top - (x.r0 + b.r / 2) * ch, cw * .9, b.r * ch * .92, q / k * .45);
+    else for (let r = 0; r < b.r; r++) for (let q = 0; q < k; q++) put(cx + (q - (k - 1) / 2) * cw, top - (x.r0 + r + .5) * ch, cw * .88, ch * .88, (r / b.r * .3 + q / k * .2));
+    o.instanceMatrix.needsUpdate = true; o.visible = p > 0 && gp < 1; x.m.opacity = b.ghost ? .75 : 1;
+  });
+}
+const F = (px, w = 700) => `${w} ${px}px Mali`;
+const txt = (s, x, y, px, col = INK, al = 'left', w = 700) => { c.font = F(px, w); c.fillStyle = col; c.textAlign = al; c.fillText(s, x, y); };
+const fit = (s, px, max) => { c.font = F(px); return Math.min(px, px * max / c.measureText(s).width); };
+const card = (x, y, w, h, col = '#fff', r = 28) => { c.fillStyle = 'rgba(35,26,75,.18)'; c.beginPath(); c.roundRect(x, y + 8, w, h, r); c.fill(); c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+const proj = v => { const p = v.project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
+
+function frame(P, t) {
+  const n = P.n, night = n > 12, segs = P.segs; let i = segs.findIndex((s, j) => t < (segs[j + 1]?.t ?? 1e9)); const s = segs[i], lt = t - s.t, speaking = lt < s.d;
+  const steps = s.kind === 'ex' ? KK.T[n].steps(s.k) : [];
+  S.background = new THREE.Color(night ? '#2a2270' : '#9adcf7'); S.fog = new THREE.Fog(S.background, 30, 75);
+  ground.material.color.set(night ? '#3f7f6a' : '#7cc46a'); stars.visible = night; clouds.visible = !night; orb.material.color.set(night ? '#fff0b8' : '#ffd23c');
+  hemi.intensity = night ? 1.35 : 1.7; hemi.color.set(night ? '#cfd0ff' : '#ffffff'); hills.children.forEach((h, j) => h.material.color.set(night ? ['#2f6a5c', '#3a7a68', '#33705f', '#458a74'][j] : ['#5fae5b', '#8fd07a', '#6dbb64', '#9ad985'][j]));
+  clouds.children.forEach((q, j) => q.position.x = ((j * 8 + t * .25 + 20) % 42) - 21);
+  cam.position.set(Math.sin(t * .22) * .5, .9 + Math.sin(t * .3) * .12, 17); cam.lookAt(0, -.2, 0); cam.updateMatrixWorld();
+  // น้องคูณ
+  const u = E.userData, pos = { title: [-4.1, 1.45], hand: [6.6, .82], ex: [5.2, .82], quiz: [-4.7, 1.3], end: [-5.2, 1.3] }[s.kind];
+  const happy = s.kind === 'end' || (s.kind === 'quiz' && s.i === 1);
+  E.position.set(pos[0], -4.2 + (happy ? Math.abs(Math.sin(t * 5)) * .7 : Math.abs(Math.sin(t * 2.4)) * .05), s.kind === 'title' ? 1 : 1.6); E.scale.setScalar(steps.length > 2 ? .6 : pos[1]);
+  E.rotation.y = (pos[0] < 0 ? .38 : -.45) + Math.sin(t * .9) * .08; u.h.rotation.x = speaking ? Math.sin(t * 9) * .05 : 0; u.h.rotation.z = s.kind === 'quiz' && s.i === 0 ? .16 : Math.sin(t * 1.3) * .04;
+  u.ears.forEach((e, j) => e.rotation.y = (j ? -1 : 1) * (.25 + Math.sin(t * (happy ? 10 : 3)) * .22)); u.trunk.rotation.x = happy ? -1.0 : Math.sin(t * 2) * .12; const bl = (t % 3.4) < .12 ? .12 : 1; u.eyes.forEach(e => e.scale.y = bl);
+  // ลูกบอลแบ่งชุด
+  const key = s.kind === 'ex' ? s.k : null; if (key !== cur) { if (key) buildModel(n, key); cur = key; }
+  balls.forEach(b => b.o.visible = false);
+  if (key) {
+    const nb = balls.length, at = segs.filter(q => q.kind === 'ex' && q.k === s.k), T0 = j => { const q = at.find(a => a.i === j); return q ? t - q.t : -1; }, last = steps.length - 1;
+    const sub = KK.T[n].bands.some(b => b[1]);
+    drawModel(n, x => cl((sub ? T0(-1) : T0(Math.min(x.bi, last))) / 1.5), sub ? cl(T0(last) / 1.1) : 0, t);
+  }
+  HAND.visible = s.kind === 'hand';
+  if (HAND.visible) { HAND.position.set(-1.2, 0, 0); const down = s.k && s.i !== undefined ? ease(s.i ? 1 : (lt - .7) / .8) : 0;
+    fingers.forEach((f, j) => { const pop = s.k ? 1 : back((lt - j * .13) * 3); const me = s.k === j + 1 ? down : 0; f.p.scale.setScalar(Math.max(.001, pop)); f.p.rotation.x = me * 2.5; f.p.position.z = .1 + me * .35; f.q.material.color.set(s.i === 1 ? (j + 1 < s.k ? '#ff8b7d' : j + 1 > s.k ? '#7fb0ff' : '#e0a075') : '#f3b98a'); }); }
+  conf.visible = happy;
+  if (happy) { for (let j = 0; j < 160; j++) { const v = 1.6 + rnd(j) * 2; m4.compose(new V(rnd(j + 7) * 18 - 9 + Math.sin(t * 2 + j) * .3, 7.5 - ((lt * v + rnd(j + 31) * 3) % 13), rnd(j + 3) * 5 - 1), qt.clone().setFromEuler(new THREE.Euler(t * 3 + j, t * 2 + j * 2, 0)), new V(1, 1, 1)); conf.setMatrixAt(j, m4); } conf.instanceMatrix.needsUpdate = true; }
+  R.render(S, cam); c.drawImage(R.domElement, 0, 0);
+
+  if (s.kind === 'title') {
+    const p = t < .04 ? 1 : 1; card(560, 170, 630, 330, '#fff', 36); txt('แม่', 610, 330, 84); c.font = F(84); txt(n, 1130, 360, 220 * p, '#ff5a4e', 'right');
+    const ti = KK.T[n].title; txt(ti, 610, 448, fit(ti, 46, 530));
+  } else if (s.kind === 'ex') {
+    card(712, 60, 510, 146 + steps.length * 92, '#fff', 30); txt(`${n} × ${s.k}`, 748, 142, 72, INK);
+    if (s.i >= steps.length - 1 && lt > s.d * .55) { c.font = F(72); const w = c.measureText(`${n} × ${s.k}`).width; txt(` = ${n * s.k}`, 748 + w, 142, 72, '#ff5a4e'); }
+    steps.forEach(([e, l], j) => { if (j > s.i) return; const q = ease((j === s.i ? lt : 9) / .35), y = 194 + j * 92; c.globalAlpha = q; txt(l, 748, y + 14, 25, '#6d6591', 'left', 500); txt(e, 748 + (1 - q) * 30, y + 60, 42, COL[Math.min(j, 2)]); c.globalAlpha = 1; });
+  } else if (s.kind === 'hand') {
+    const say = !s.k ? 'กางนิ้วทั้งสิบ' : s.i === 0 ? '9 × 4 พับนิ้วที่ 4' : '9 × 4 = 36'; c.font = F(54); const w = c.measureText(say).width + 90; card(552 - w / 2, 36, w, 104, '#fff', 30); txt(say, 552, 108, 54, s.i === 1 ? '#ff5a4e' : INK, 'center');
+    fingers.forEach((f, j) => { if (s.k === j + 1 && (s.i === 1 || lt > 1)) return; if (!s.k && lt < j * .13 + .2) return; const v = new V(0, f.len + .75, 0); f.p.updateWorldMatrix(true, false); const [x, y] = proj(v.applyMatrix4(f.p.matrixWorld)); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 19, 0, 7); c.fill(); txt(j + 1, x, y + 8, 23, '#fff', 'center'); });
+    if (s.i === 1) { [['3', 'หลักสิบ', 380, '#ff5a4e'], ['6', 'หลักหน่วย', 725, '#3b7de0']].forEach(([a, b, x, col]) => { card(x - 95, 590, 190, 104, col, 24); txt(a, x - 54, 664, 66, '#fff', 'center'); txt(b, x + 26, 652, 23, '#fff', 'center', 500); }); }
+  } else if (s.kind === 'quiz') {
+    card(520, 150, 690, 380, '#fff', 40); txt(s.i ? 'คำตอบคือ' : 'ลองตอบเอง', 865, 226, 38, '#6d6591', 'center'); txt(`${n} × ${s.k}`, 865, 356, 122, INK, 'center');
+    if (s.i) txt(n * s.k, 865, 490, 126 * back(lt * 3), '#ff5a4e', 'center');
+    else { const q = lt - s.d - .2; for (let j = 0; j < 3; j++) { c.fillStyle = q > j ? '#ffc21a' : '#ece8f7'; c.beginPath(); c.arc(755 + j * 110, 446, 40 * (q > j ? back((q - j) * 4) : 1), 0, 7); c.fill(); txt(3 - j, 755 + j * 110, 461, 42, q > j ? INK : '#b9b0d6', 'center'); } }
+  } else {
+    card(470, 44, 764, 632, '#fff', 36); txt(`แม่ ${n}`, 852, 118, 54, '#ff5a4e', 'center');
+    KK.KS.forEach(k => { if (lt < k * .16) return; const x = k <= 6 ? 516 : 868, y = 192 + ((k - 1) % 6) * 82; txt(`${n} × ${k} =`, x, y, 38, INK); txt(n * k, x + 290, y, 42, '#3b7de0', 'right'); });
+  }
+}
+await Promise.all([document.fonts.load('700 40px Mali', 'กข12'), document.fonts.load('500 40px Mali', 'กข')]);
+const job = await (await fetch('/job')).json();
+for (const P of job) {
+  cur = null; const N = Math.round(P.len * P.fps); let q = [];
+  const flush = async () => { const blobs = await Promise.all(q); q = []; await fetch('/frames?n=' + P.n, { method: 'POST', body: new Blob(blobs) }); };
+  const list = P.only ? P.only.map(t => Math.round(t * P.fps)) : [...Array(N).keys()];
+  for (const f of list) { frame(P, f / P.fps); q.push(new Promise(r => out.toBlob(r, 'image/jpeg', .9))); if (q.length >= 20) await flush(); }
+  if (q.length) await flush(); await fetch('/end?n=' + P.n, { method: 'POST' });
+}
+await fetch('/done', { method: 'POST' });
+</script>
