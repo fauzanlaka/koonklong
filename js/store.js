@@ -13,7 +13,7 @@
   const record = (n, k, ok, sec) => { const s = me(), f = s.facts[n + 'x' + k] ||= []; f.push(ok ? Math.max(.1, Math.round(sec * 10) / 10) : -1); if (f.length > 5) f.shift(); if (ok) s.coins += sec <= limit(n) ? 2 : 1; s.at = Date.now(); badges(s); save(); K.drawTop?.(); };
   // 0 ยังไม่ฝึก, 1 ยังไม่แม่น, 2 ถูกแต่ช้า, 3 คล่อง
   const fact = (s, n, k) => { const f = s.facts[n + 'x' + k]; if (!f?.length) return 0; const l = f.slice(-3); if (l.includes(-1)) return l.length > 1 && l.at(-1) > 0 && l.at(-2) > 0 ? 2 : 1; return l.length >= 2 && l.reduce((a, b) => a + b) / l.length <= limit(n) ? 3 : 2; };
-  const table = (s, n) => { const v = K.KS.map(k => fact(s, n, k)), seen = v.filter(Boolean).length; return { pct: Math.round(v.filter(x => x === 3).length / 12 * 100), seen, st: !seen ? 0 : v.filter(x => x === 1).length >= 2 ? 1 : v.filter(x => x === 3).length >= 10 ? 3 : 2 }; };
+  const table = (s, n) => { const v = K.KS.map(k => fact(s, n, k)), seen = v.filter(Boolean).length; return { pct: Math.round(v.filter(x => x === 3).length / 12 * 100), seen, st: !seen ? 0 : v.filter(x => x === 1).length >= 4 ? 1 : v.filter(x => x === 3).length >= 10 ? 3 : 2 }; };
   const passed = (s, n) => (s.stars[n] || 0) > 0;
   const count = (s, L = K.ALL) => L.filter(n => passed(s, n)).length;
   const open = (s, n) => db.openAll || passed(s, n) || n === 2 || passed(s, n - 1);

@@ -1,9 +1,10 @@
 // ส่วนครู: ภาพรวม รายชื่อ แบบทดสอบ และสื่อพิมพ์
 (function () {
-  const K = KK, { $, $$, views, esc, foot } = K, TAB = [['', 'ภาพรวม'], ['students', 'รายชื่อ'], ['tests', 'แบบทดสอบ'], ['print', 'พิมพ์สื่อ']];
+  const K = KK, { $, $$, views, esc, foot } = K, TAB = [['', 'ภาพรวม'], ['students', 'รายชื่อ'], ['tests', 'แบบทดสอบ'], ['print', 'พิมพ์สื่อ'], ['guide', 'คู่มือ']];
   const shell = (tab, body) => `<section class="band"><h1 class="noprint">สำหรับครู</h1><div class="tabs noprint">${TAB.map(([h, t]) => `<a href="#teacher${h ? '/' + h : ''}"${h === tab ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div>${body}</section>${foot}`;
   const KEYS = '<div class="key"><span><i class="s0"></i>ยังไม่ฝึก</span><span><i class="s1"></i>ยังไม่แม่น</span><span><i class="s2"></i>ถูกแต่ยังช้า</span><span><i class="s3"></i>คล่อง</span></div>';
-  views.teacher = (el, tab = '', arg) => (({ students, tests, print, one })[tab] || overview)(el, arg);
+  views.teacher = (el, tab = '', arg) => (({ students, tests, print, one, guide })[tab] || overview)(el, arg);
+  const guide = el => { el.innerHTML = shell('guide', K.teacherGuide()); K.bindGuide(); };
   function overview(el) { const S = K.db.students;
     if (!S.length) { el.innerHTML = shell('', '<h2>ยังไม่มีนักเรียน</h2><p>เพิ่มรายชื่อในห้องก่อน แล้วให้นักเรียนเลือกชื่อตัวเองที่หน้ารางวัล หรือนำเข้าไฟล์ผลที่นักเรียนส่งมา</p><a class="btn" href="#teacher/students">เพิ่มนักเรียน</a>'); return; }
     const weak = K.ALL.map(n => { const v = S.map(s => K.table(s, n)).filter(t => t.seen); return [n, v.filter(t => t.st === 1).length, v.length]; }).filter(x => x[1]).sort((a, b) => b[1] / b[2] - a[1] / a[2]).slice(0, 5);

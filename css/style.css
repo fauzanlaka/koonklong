@@ -53,7 +53,7 @@ label{font-weight:600}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,52px);align-items:start}
 @media(max-width:820px){.cols{grid-template-columns:1fr}}
 .lead{background:var(--mango)}.lead.night{background:var(--indigo);color:#fff}
-.lead .star.lit path,.stop.pass .star.lit path{fill:#fff;stroke:var(--ink)}.lead .star:not(.lit) path,.stop.pass .star:not(.lit) path{fill:#e0a200;stroke:#b98300}.lead h1{margin:0}.lead p{margin:.3em 0 0;font-size:19px}
+.lead .star.lit path,.stop.pass .star.lit path{fill:#fff;stroke:var(--ink)}.lead .star:not(.lit) path,.stop.pass .star:not(.lit) path{fill:#e0a200;stroke:#b98300}.leadg svg:not(.star):not(.lock){height:auto;display:block}.lead h1{margin:0}.lead p{margin:.3em 0 0;font-size:19px}
 .big{font:700 clamp(110px,17vw,210px)/1 var(--head)}
 .leadg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -124,6 +124,14 @@ table.t{border-collapse:collapse;width:100%}.t th,.t td{padding:9px 10px;border-
 .gb{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.gb div{border:2px solid #231a4b;border-radius:10px;height:25mm;display:grid;place-content:center;text-align:center;font:700 19px/1.25 var(--head);position:relative}.gb small{position:absolute;top:2px;left:6px;font-size:12px}.gb .sp{background:#ffe08a}
 @media(max-width:600px){.ws{grid-template-columns:1fr 1fr}.wall{grid-template-columns:1fr 1fr}.fc div{font-size:22px}.gb div{font-size:12px;height:62px}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140px);background:var(--ink);color:#fff;font:700 18px var(--head);padding:14px 24px;border-radius:16px;transition:transform .3s;z-index:50;max-width:92vw}#toast.on{transform:translate(-50%,0)}
+.guide{max-width:1200px}.guide ol,.guide ul{padding-left:1.4em;margin:0 0 1em}.guide li{margin-bottom:.35em;max-width:60ch}
+.gs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,4vw,48px);align-items:center;padding-block:clamp(20px,3vw,36px);border-top:2px solid var(--line)}.gs>div:only-child{grid-column:1/-1}
+.num{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--mango);margin-right:.4em;font-size:.85em}
+.guide figure{margin:0}.guide figure img{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:18px}.guide figcaption{font-size:15px;color:var(--soft);margin-top:6px}
+.gbox{background:#fff3cf;border-radius:24px;padding:clamp(18px,3vw,32px);margin-block:18px}.gbox .t th,.gbox .t td{border-color:#e6d59a}.gbox p:last-child{margin:0}.gt td{white-space:normal!important;vertical-align:top}.gt td:first-child{white-space:nowrap!important;font-weight:700}
+.guide dl{margin:0}.guide dt{font-weight:700}.guide dd{margin:0 0 .8em;max-width:66ch}
+@media(max-width:720px){.gs{grid-template-columns:1fr}}
+footer a{color:#fff;display:inline-block;padding:10px 14px 0 0}
 footer{background:var(--ink);color:#cfc9ea;font-size:15px}footer p{margin:0}
-@media print{.top,.noprint,footer,#toast{display:none!important}.band{padding:0}.paper{border:0;padding:0;margin:0}.pg+.pg{border:0;margin:0;padding:0}.ws{grid-template-columns:repeat(4,1fr)}.wall{grid-template-columns:repeat(4,1fr)}.fc div{font-size:32px}.gb div{height:25mm;font-size:18px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12mm}}
+@media print{.top,.noprint,footer,#toast{display:none!important}.band{padding:0}.paper{border:0;padding:0;margin:0}.pg+.pg{border:0;margin:0;padding:0}.ws{grid-template-columns:repeat(4,1fr)}.wall{grid-template-columns:repeat(4,1fr)}.fc div{font-size:32px}.gb div{height:25mm;font-size:18px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.gs{grid-template-columns:1.1fr 1fr;padding-block:5mm;break-inside:avoid}.gbox{break-inside:avoid;padding:5mm}.lead{background:none}.guide{font-size:14px;line-height:1.5}.guide h2{font-size:20px}h1{font-size:30px}@page{size:A4;margin:12mm}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
