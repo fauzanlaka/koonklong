@@ -13,11 +13,11 @@
   const NAV = [['home', 'แผนที่'], ['learn', 'เรียน'], ['practice', 'ฝึก'], ['games', 'เกม'], ['rewards', 'รางวัล'], ['teacher', 'ครู']];
   const group = { flash: 'practice', choice: 'practice', speed: 'practice', listen: 'practice', balloon: 'games', race: 'games', duel: 'games', boss: 'games', team: 'games', test: 'teacher' };
   const drawTop = () => { const v = (location.hash.slice(1) || 'home').split('/')[0], on = group[v] || v, s = K.has() ? K.me() : null;
-    $('#top').innerHTML = `<a class="logo" href="#home">คูณคล่อง</a><nav aria-label="เมนูหลัก">${NAV.map(([h, t]) => `<a href="#${h}"${on === h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>${s ? `<div class="who"><span>${ART.coin}${s.coins}</span><a href="#rewards">${esc(s.name)}</a></div>` : ''}`; };
+    $('#top').innerHTML = `<a class="logo" href="#home">ถามปุ๊บ ตอบปั๊บ</a><nav aria-label="เมนูหลัก">${NAV.map(([h, t]) => `<a href="#${h}"${on === h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>${s ? `<div class="who"><span>${ART.coin}${s.coins}</span><a href="#rewards">${esc(s.name)}</a></div>` : ''}`; };
   const views = {}; let leave = [];
   const onLeave = f => leave.push(f);
   const route = () => { leave.forEach(f => f()); leave = []; hush(); const [v, ...a] = (location.hash.slice(1) || 'home').split('/'); drawTop(); app.innerHTML = ''; (views[v] || views.home)(app, ...a); scrollTo(0, 0); app.focus({ preventScroll: true }); };
-  const foot = `<footer class="band"><p>คูณคล่อง ฝึกสูตรคูณแม่ 2 ถึงแม่ 25 ข้อมูลความก้าวหน้าเก็บไว้ในเครื่องนี้เท่านั้น เสียงพูดและเพลงสร้างด้วยคอมพิวเตอร์</p><p class="noprint"><a href="#guide">วิธีเล่นสำหรับนักเรียน</a> <a href="#teacher/guide">คู่มือครู</a></p></footer>`;
+  const foot = `<footer class="band"><p>ถามปุ๊บ ตอบปั๊บ ฝึกสูตรคูณแม่ 2 ถึงแม่ 25 ข้อมูลความก้าวหน้าเก็บไว้ในเครื่องนี้เท่านั้น เสียงพูดและเพลงสร้างด้วยคอมพิวเตอร์</p><p class="noprint"><a href="#guide">วิธีเล่นสำหรับนักเรียน</a> <a href="#teacher/guide">คู่มือครู</a></p></footer>`;
 
   const land = `<svg class="land" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 190Q180 40 400 150T820 110t380 60v230H0z" fill="#a9dcc0"/><path d="M0 260Q260 110 560 230t640-30v200H0z" fill="#8fd07a"/><path d="M0 330q320-90 640-20t560-30v120H0z" fill="#bfe6a6"/></svg>`;
   views.home = el => {
@@ -72,7 +72,7 @@
     $$('[data-id]', el).forEach(b => b.onclick = () => { K.db.cur = b.dataset.id; K.save(); route(); });
     $('#add').onsubmit = e => { e.preventDefault(); const v = $('#nn').value.trim(); if (!v) return; const x = K.newStudent(v); K.db.students.push(x); K.db.cur = x.id; K.save(); route(); };
     $('#snd').onclick = () => { K.db.sound = !K.db.sound; K.save(); route(); };
-    $('#send').onclick = () => K.download(`ผลคูณคล่อง-${s.name}.json`, JSON.stringify({ app: 'koonklong', students: [s] })); };
+    $('#send').onclick = () => K.download(`ผลถามปุ๊บตอบปั๊บ-${s.name}.json`, JSON.stringify({ app: 'koonklong', students: [s] })); };
   K.download = (name, text, type = 'application/json') => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name.replace(/[\\/:*?"<>|]/g, '_'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   Object.assign(K, { $, $$, esc, toast, sfx, speak, hush, views, onLeave, route, foot, drawTop, starsHTML, start: () => { addEventListener('hashchange', route); route(); } });
 })();
